@@ -52,6 +52,22 @@ export function quizReducer(state = INITIAL_STATE, action) {
         errorMessage: null,
       };
     }
+    case NEXT_QUESTION:
+      if (state.currentQuestionIndex + 1 < state.selectedSubject.questions.length) {
+        return {
+          ...state,
+          currentQuestionIndex: state.currentQuestionIndex + 1,
+          selectedAnswer: null,
+          isSubmitted: false,
+          errorMessage: null,
+        };
+      }
+      return {
+        ...state,
+        status: 'completed',
+      }
+    case RESET_QUIZ:
+      return INITIAL_STATE;
     default:
       throw new Error(`Unhandled action type: ${action.type}`);
   }
