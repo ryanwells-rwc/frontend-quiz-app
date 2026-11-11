@@ -1,4 +1,4 @@
-import {createContext, useState} from "react";
+import {createContext, useCallback, useEffect, useMemo, useState} from "react";
 
 export const ThemeContext = createContext(null);
 
@@ -21,5 +21,16 @@ const getInitialTheme = () => {
 export function ThemeProvider({children}) {
   const [theme, setTheme] = useState(getInitialTheme);
 
-  return <ThemeContext.Provider value={{}}>{children}</ThemeContext.Provider>;
+  useEffect(() => {
+    localStorage.setItem('theme', theme);
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prevTheme) => (prevTheme === 'light' ? 'dark' : 'light'));
+  }, []);
+
+  const value = useMemo(() => ({theme, toggleTheme}), [theme, toggleTheme]);
+
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
