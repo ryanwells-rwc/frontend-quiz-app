@@ -1,0 +1,53 @@
+@use 'variables' as *;
+
+:root {
+  // Brand & feedback tokens (invariant across themes)
+  --color-purple: #{$purple-600};
+  --color-purple-light: #{$purple-100};
+  --color-success: #{$green-500};
+  --color-error: #{$red-500};
+
+  // Subject badge background tokens (invariant across themes)
+  --color-html-bg: #{$orange-50};
+  --color-css-bg: #{$green-100};
+  --color-js-bg: #{$blue-50};
+  --color-accessibility-bg: #{$purple-100};
+
+  // Adaptive tokens (Light Mode Baseline)
+  --color-bg-body: #{$grey-50};
+  --color-card-bg: #{$white};
+  --color-text-primary: #{$blue-900};
+  --color-text-secondary: #{$grey-500};
+  --color-badge-bg: #{$grey-50};
+  --color-badge-text: #{$grey-500};
+  --shadow-card: 0px 16px 40px 0px rgba(143, 160, 193, 0.14);
+
+  // Responsive background pattern
+  --bg-pattern: url('../assets/icons/pattern-background-mobile-light.svg');
+  @media (min-width: $breakpoint-tablet) {
+    --bg-pattern: url('../assets/icons/pattern-background-tablet-light.svg');
+  }
+  @media (min-width: $breakpoint-desktop) {
+    --bg-pattern: url('../assets/icons/pattern-background-desktop-light.svg');
+  }
+}
+
+[data-theme='dark'] {
+  // Adaptive overrides (Dark Mode)
+  --color-bg-body: #{$blue-900};
+  --color-card-bg: #{$blue-850};
+  --color-text-primary: #{$white};
+  --color-text-secondary: #{$blue-300};
+  --color-badge-bg: #{$blue-900};
+  --color-badge-text: #{$blue-300};
+  --shadow-card: 0px 16px 40px 0px rgba(49, 62, 81, 0.14);
+
+  // Responsive background pattern overrides
+  --bg-pattern: url('../assets/icons/pattern-background-mobile-dark.svg');
+  @media (min-width: $breakpoint-tablet) {
+    --bg-pattern: url('../assets/icons/pattern-background-tablet-dark.svg');
+  }
+  @media (min-width: $breakpoint-desktop) {
+    --bg-pattern: url('../assets/icons/pattern-background-desktop-dark.svg');
+  }
+}

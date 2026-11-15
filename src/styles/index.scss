@@ -1,4 +1,4 @@
-@use 'variables';
+@use 'theme';
 
 @font-face {
   font-family: Rubik;
@@ -27,6 +27,22 @@
 body {
   font-family: Rubik, sans-serif;
   letter-spacing: 0;
+  background-color: var(--color-bg-body);
+  color: var(--color-text-primary);
+  min-height: 100vh;
+  position: relative;
+  transition: background-color 0.3s ease, color 0.3s ease;
+
+  &::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--bg-pattern);
+    background-repeat: no-repeat;
+    background-size: cover;
+  }
 }
 
 input, button, textarea, select {
