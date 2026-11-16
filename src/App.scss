@@ -1,4 +1,9 @@
 @use './styles/variables' as *;
 
 .app-container {
+
+  main {
+    padding-left: $size-300;
+    padding-right: $size-300;
+  }
 }

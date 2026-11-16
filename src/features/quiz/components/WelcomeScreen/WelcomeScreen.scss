@@ -1,0 +1,85 @@
+@use '../../../../styles/variables' as *;
+
+.welcome-screen {
+  margin-top: $size-400;
+  display: flex;
+  flex-direction: column;
+  gap: $size-500;
+
+  .welcome-screen__intro {
+    .welcome-screen__title {
+      font-size: $size-600;
+      font-weight: 300;
+      line-height: 1;
+      color: var(--color-text-primary);
+
+      .welcome-screen__title--bold {
+        margin-top: $size-100;
+        display: block;
+        font-weight: 500;
+      }
+    }
+
+    .welcome-screen__subtitle {
+      margin-top: $size-200;
+      font-size: $size-200;
+      line-height: 1.5;
+      font-style: italic;
+      color: var(--color-text-secondary);
+    }
+  }
+
+  .welcome-screen__list {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+
+    .welcome-screen__item {
+      .welcome-screen__btn {
+        width: 100%;
+        background-color: var(--color-card-bg);
+        border: none;
+        box-shadow: var(--shadow-card);
+        border-radius: $size-150;
+        padding: $size-150;
+        display: flex;
+        align-items: center;
+        gap: $size-200;
+        cursor: pointer;
+        text-align: left;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        color: var(--color-text-primary);
+        font-size: $size-225;
+        font-weight: 500;
+
+        &:hover {
+          transform: translateY(-2px);
+        }
+
+        &:focus-visible {
+          outline: 3px solid var(--color-purple);
+          outline-offset: 3px;
+        }
+
+
+        .welcome-screen__icon {
+          width: $size-500;
+          height: $size-500;
+          border-radius: $size-100;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+
+          &--html { background-color: var(--color-html-bg); }
+          &--css { background-color: var(--color-css-bg); }
+          &--javascript { background-color: var(--color-js-bg); }
+          &--accessibility { background-color: var(--color-accessibility-bg); }
+        }
+      }
+    }
+
+    .welcome-screen__item:not(:last-child) {
+      margin-bottom: $size-200;
+    }
+  }
+}
