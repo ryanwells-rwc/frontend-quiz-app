@@ -150,3 +150,100 @@
     }
   }
 }
+
+@media (min-width: $breakpoint-tablet) {
+  .quiz-screen {
+    .quiz-screen__header {
+      .quiz-screen__question-number {
+        font-size: $size-250;
+      }
+
+      .quiz-screen__question {
+        font-size: $size-450;
+        line-height: 1.2;
+        margin: $size-300 0 $size-500;
+      }
+    }
+
+    .quiz-screen__form {
+      .quiz-screen__options-list {
+        .quiz-screen__item {
+          .quiz-screen__option-btn {
+            padding: $size-250;
+            border-radius: $size-300;
+            font-size: $size-350;
+
+            .quiz-screen__option-badge {
+              width: $size-700;
+              height: $size-700;
+              border-radius: $size-150;
+              font-size: $size-350;
+              margin-right: $size-400;
+            }
+          }
+
+          &:not(:last-child) {
+            margin-bottom: $size-300;
+          }
+        }
+      }
+
+      .quiz-screen__error {
+        font-size: $size-300;
+        margin-top: $size-400;
+      }
+
+      .quiz-screen__submit-btn {
+        margin-top: $size-300;
+        padding: $size-400;
+        border-radius: $size-300;
+        font-size: $size-350;
+      }
+    }
+  }
+}
+
+@media (min-width: $breakpoint-desktop) {
+  .quiz-screen {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: calc(130 / 16 * 1rem);
+    row-gap: $size-400;
+    align-items: stretch;
+
+    .quiz-screen__header {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      grid-column: 1;
+      grid-row: 1;
+
+      .quiz-screen__progress-bar {
+        margin-top: auto;
+      }
+    }
+
+    .quiz-screen__form {
+      display: contents;
+
+      .quiz-screen__options-list {
+        grid-column: 2;
+        grid-row: 1;
+      }
+    }
+
+    .quiz-screen__submit-btn {
+      grid-column: 2;
+      grid-row: 2;
+      margin-top: 0;
+      padding: $size-250 $size-400;
+    }
+
+    .quiz-screen__error {
+      grid-column: 1;
+      grid-row: 2;
+      margin-top: 0;
+      justify-content: flex-start;
+    }
+  }
+}

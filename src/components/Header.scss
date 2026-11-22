@@ -80,6 +80,19 @@ header {
 @media (min-width: $breakpoint-tablet) {
   header {
     padding: $size-500 0;
+
+    .header__subject {
+      .header__subject-title {
+        font-size: $size-350;
+      }
+    }
+
+    .header__theme-switcher {
+      img {
+        width: $size-300;
+        height: $size-300;
+      }
+    }
   }
 }
 
@@ -94,17 +107,6 @@ header {
         width: $size-700;
         height: $size-700;
         border-radius: $size-150;
-      }
-
-      .header__subject-title {
-        font-size: $size-600;
-      }
-    }
-
-    .header__theme-switcher {
-      img {
-        width: $size-300;
-        height: $size-300;
       }
     }
   }

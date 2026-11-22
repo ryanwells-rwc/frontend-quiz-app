@@ -65,16 +65,16 @@ const QuizScreen = () => {
             );
           })}
         </ul>
+        <button type="button" onClick={!state.isSubmitted ? actions.submitAnswer : actions.nextQuestion}
+                className="quiz-screen__submit-btn">
+          {!state.isSubmitted ? 'Submit Answer' : (derived.isLastQuestion ? 'See Results' : 'Next Question')}
+        </button>
         {state.errorMessage && (
           <div className="quiz-screen__error" role="alert">
             <img src={iconError} alt="" aria-hidden="true"/>
             <span>{state.errorMessage}</span>
           </div>
         )}
-        <button type="button" onClick={!state.isSubmitted ? actions.submitAnswer : actions.nextQuestion}
-                className="quiz-screen__submit-btn">
-          {!state.isSubmitted ? 'Submit Answer' : (derived.isLastQuestion ? 'See Results' : 'Next Question')}
-        </button>
       </div>
     </section>
   );

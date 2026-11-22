@@ -98,3 +98,67 @@
     }
   }
 }
+
+@media (min-width: $breakpoint-tablet) {
+  .results-screen {
+    .results-screen__intro {
+      .results-screen__title {
+        font-size: $size-800;
+        line-height: 1;
+
+        .results-screen__title--bold {
+          display: block;
+          font-weight: 500;
+        }
+      }
+    }
+
+    .results-screen__body {
+      .results-screen__card {
+        padding: $size-600;
+        border-radius: $size-300;
+
+        .results-screen__badge {
+          .results-screen__badge-icon {
+            width: $size-700;
+            height: $size-700;
+            border-radius: $size-150;
+
+            img {
+              width: $size-500;
+              height: $size-500;
+            }
+          }
+
+          .results-screen__badge-title {
+            font-size: $size-350;
+          }
+        }
+
+        .results-screen__score {
+          font-size: $size-1800;
+        }
+
+        .results-screen__total {
+          font-size: $size-300;
+        }
+      }
+
+      .results-screen__btn {
+        padding-top: $size-250;
+        padding-bottom: $size-250;
+        border-radius: $size-300;
+        font-size: $size-350;
+      }
+    }
+  }
+}
+
+@media (min-width: $breakpoint-desktop) {
+  .results-screen {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: calc(130 / 16 * 1rem);
+    align-items: start;
+  }
+}
