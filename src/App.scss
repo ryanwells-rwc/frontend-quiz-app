@@ -1,9 +1,25 @@
 @use './styles/variables' as *;
 
 .app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding-left: $size-300;
+  padding-right: $size-300;
+}
 
-  main {
-    padding-left: $size-300;
-    padding-right: $size-300;
+ @media (min-width: $breakpoint-tablet) {
+   .app-container {
+     padding-left: $size-800;
+     padding-right: $size-800;
+   }
+}
+
+@media (min-width: $breakpoint-desktop) {
+  .app-container {
+    max-width: calc(1160 / 16 * 1rem);
+    margin: 0 auto;
+    padding-left: 0;
+    padding-right: 0;
   }
 }
