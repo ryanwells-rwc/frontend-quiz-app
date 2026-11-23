@@ -95,6 +95,11 @@
       font-size: $size-225;
       font-weight: 500;
       box-shadow: var(--shadow-card);
+
+      &:focus-visible {
+        outline: 3px solid var(--color-purple);
+        outline-offset: 3px;
+      }
     }
   }
 }

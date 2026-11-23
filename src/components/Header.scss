@@ -53,6 +53,11 @@ header {
         transform: translateX($size-250);
       }
 
+      input:focus-visible + .header__theme-slider {
+        outline: 3px solid var(--color-purple);
+        outline-offset: 3px;
+      }
+
       .header__theme-slider {
         display: inline-flex;
         position: relative;

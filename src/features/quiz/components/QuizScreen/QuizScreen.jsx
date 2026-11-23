@@ -20,12 +20,12 @@ const QuizScreen = () => {
   return (
     <section className="quiz-screen">
       <div className="quiz-screen__header">
-        <p className="quiz-screen__question-number">
+        <p className="quiz-screen__question-number" aria-live="polite">
           Question {state.currentQuestionIndex + 1} of {derived.totalQuestions}
         </p>
-        <p className="quiz-screen__question">
+        <h1 className="quiz-screen__question">
           {derived.currentQuestion?.question}
-        </p>
+        </h1>
         <div
           className="quiz-screen__progress-bar"
           role="progressbar"
@@ -52,13 +52,13 @@ const QuizScreen = () => {
             return (
               <li className="quiz-screen__item" key={option}>
                 <button type="button" className={`quiz-screen__option-btn quiz-screen__option-btn--${status}`}
-                        onClick={() => actions.selectAnswer(option)}>
+                        onClick={() => actions.selectAnswer(option)} aria-pressed={state.selectedAnswer === option}>
                   <span className="quiz-screen__option-badge">{['A', 'B', 'C', 'D'][index]}</span> {option}
                   {status === 'correct' && (
-                    <img src={iconCorrect} alt="" aria-hidden="true" className="quiz-screen__feedback-icon"/>
+                    <img src={iconCorrect} alt="Correct answer" className="quiz-screen__feedback-icon"/>
                   )}
                   {status === 'incorrect' && (
-                    <img src={iconIncorrect} alt="" aria-hidden="true" className="quiz-screen__feedback-icon"/>
+                    <img src={iconIncorrect} alt="Incorrect choice" className="quiz-screen__feedback-icon"/>
                   )}
                 </button>
               </li>
