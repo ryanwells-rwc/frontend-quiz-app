@@ -1,24 +1,27 @@
-# Frontend Mentor - Frontend quiz app
+# Frontend Mentor - Frontend quiz app solution
 
-![Design preview for the Frontend quiz app coding challenge](./preview.jpg)
+This is a solution to the [Frontend quiz app challenge on Frontend Mentor](https://www.frontendmentor.io/challenges/frontend-quiz-app-BE7xkzXQnU). Frontend Mentor challenges help you improve your coding skills by building realistic projects. 
 
-## Welcome! 👋
+## Table of contents
 
-Thanks for purchasing this premium Frontend Mentor coding challenge.
+- [Overview](#overview)
+  - [The challenge](#the-challenge)
+  - [Screenshot](#screenshot)
+  - [Links](#links)
+- [My process](#my-process)
+  - [Built with](#built-with)
+  - [What I learned](#what-i-learned)
+  - [Continued development](#continued-development)
+  - [AI Collaboration](#ai-collaboration)
+- [Author](#author)
 
-[Frontend Mentor](https://www.frontendmentor.io) challenges help you improve your coding skills by building realistic projects. These premium challenges are perfect portfolio pieces, so please feel free to use what you create in your portfolio to show others.
+**Note: Delete this note and update the table of contents based on what sections you keep.**
 
-**To do this challenge, you need a strong understanding of HTML, CSS, and JavaScript.**
+## Overview
 
-## The challenge
+### The challenge
 
-Your challenge is to build out this quiz app and get it looking as close to the design as possible.
-
-You can use any tools you like to help you complete the challenge. So if you've got something you'd like to practice, feel free to give it a go.
-
-We provide the data in a local `data.json` file, so use that to populate the content for the quizzes.
-
-Your users should be able to:
+Users should be able to:
 
 - Select a quiz subject
 - Select a single answer from each question from a choice of four
@@ -32,83 +35,369 @@ Your users should be able to:
 - Navigate the entire app only using their keyboard
 - **Bonus**: Change the app's theme between light and dark
 
-### Want some support on the challenge?
+### Screenshot
 
-[Join our community](https://www.frontendmentor.io/community) and ask questions in the **#help** channel.
+![](./screenshot.png)
 
-## Where to find everything
+### Links
 
-Your task is to build out the project to the design file provided. You can download the Figma design file on the platform. **Please be sure not to share it with anyone else.** The design download comes with a `README.md` file as well to help you get set up.
+- Solution URL: [GitHub](https://github.com/ryanwells-rwc/frontend-quiz-app)
+- Live Site URL: [Vercel](https://frontend-quiz-app-kappa-five.vercel.app/)
 
-All the required assets for this project are in the `/assets` folder. The images are already exported for the correct screen size and optimized. Some are reusable at multiple screen sizes. So if you don't see an image in a specific folder, it will typically be in another folder for that page.
+## My process
 
-We also include variable and static font files for the required fonts for this project. You can choose to either link to Google Fonts or use the local font files to host the fonts yourself.
+### Built with
 
-The design system in the design file will give you more information about the various colors, fonts, and styles used in this project. Our fonts always come from [Google Fonts](https://fonts.google.com/).
+- Semantic HTML5 markup
+- CSS custom properties
+- Flexbox
+- CSS Grid
+- Mobile-first workflow
+- [React](https://reactjs.org/) - JS library
 
-## Using AI coding assistants
+### What I learned
 
-We've included two files to help you if you're using AI coding assistants (like Claude, GitHub Copilot, Cursor, etc.) while working on this challenge:
+1. **State Machine Architecture with `useReducer` and Context**
+<br><br>How to model 
+   the application lifecycle 
+   with explicit 
+   statuses (`idle`, 
+   `active`, and `completed`) instead of using multiple independent `useState` 
+   hooks, which can lead to desynchronized state.<br><br>
+    - **Predictable State Transitions:** I used a pure reducer function to 
+      change state with action dispatches (`SELECT_SUBJECT`, `SELECT_ANSWER`, 
+      `SUBMIT_ANSWER`, `NEXT_QUESTION`, and `RESET_QUIZ`).
+    - **State Guarding:** I prevented invalid transitions like choosing another 
+      option after submitting an answer inside the reducer to keep things 
+      centralized.
+    - **Derived State Separation:** I kept the raw state as small as possible 
+      by calculating derived values (`currentQuestion`, `totalQuestions`, 
+      `isLastQuestion`, and `progressPercentage`).
+```js
+// src/features/quiz/quizReducer.js
+export const INITIAL_STATE = {
+status: 'idle', // 'idle' | 'active' | 'completed'
+selectedSubject: null,
+currentQuestionIndex: 0,
+selectedAnswer: null,
+isSubmitted: false,
+score: 0,
+errorMessage: null,
+};
 
-- `AGENTS.md` - Contains detailed instructions for AI assistants on how to help you with this challenge. It's tailored to this challenge's difficulty level, so the AI will provide guidance appropriate to your learning stage—offering more support for beginner challenges and encouraging more independence on advanced ones.
-- `CLAUDE.md` - A pointer file that directs Claude-based tools to the AGENTS.md instructions.
+export function quizReducer(state = INITIAL_STATE, action) {
+switch (action.type) {
+case SELECT_ANSWER:
+// Guard: ignore selections if the question is already submitted
+if (state.isSubmitted) return state;
+return {
+...state,
+selectedAnswer: action.payload,
+errorMessage: null,
+};
 
-**How to use them:** You don't need to do anything! These files are automatically detected by most AI coding tools. The AI will read them and adjust its behavior to be a better learning partner—guiding you toward solutions rather than just giving you the answers.
+    case SUBMIT_ANSWER: {
+      if (state.selectedAnswer === null) {
+        return {
+          ...state,
+          isSubmitted: false,
+          errorMessage: 'Please select an answer before submitting.',
+        };
+      }
+      if (state.isSubmitted) return state;
+      const currentQuestion = state.selectedSubject.questions[state.currentQuestionIndex];
+      const isCorrect = state.selectedAnswer === currentQuestion.answer;
+      return {
+        ...state,
+        isSubmitted: true,
+        score: isCorrect ? state.score + 1 : state.score,
+        errorMessage: null,
+      };
+    }
 
-**Note:** These files are designed to help you *learn*, not to do the work for you. The AI is instructed to ask questions, give hints, and explain concepts rather than writing complete solutions.
+    case NEXT_QUESTION:
+      if (state.currentQuestionIndex + 1 < state.selectedSubject.questions.length) {
+        return {
+          ...state,
+          currentQuestionIndex: state.currentQuestionIndex + 1,
+          selectedAnswer: null,
+          isSubmitted: false,
+          errorMessage: null,
+        };
+      }
+      return { ...state, status: 'completed' };
 
-## Building your project
+    case RESET_QUIZ:
+      return INITIAL_STATE;
 
-Feel free to use any workflow that you feel comfortable with. Below is a suggested process, but do not feel like you need to follow these steps:
+    default:
+      throw new Error(`Unhandled action type: ${action.type}`);
+}
+}
+```
+```js
+// src/features/quiz/QuizContext.jsx - Derived state calculation
+const currentQuestion = state.selectedSubject?.questions[state.currentQuestionIndex] ?? null;
+const totalQuestions = state.selectedSubject?.questions.length ?? 0;
+const isLastQuestion = totalQuestions > 0 && state.currentQuestionIndex === totalQuestions - 1;
+const progressPercentage = totalQuestions > 0 ? ((state.currentQuestionIndex + 1) / totalQuestions) * 100 : 0;
+```
 
-1. Separate the `starter-code` from the rest of this project and rename it to something meaningful for you. Initialize the codebase as a public repository on [GitHub](https://github.com/). Creating a repo will make it easier to share your code with the community if you need help. If you're not sure how to do this, [have a read-through of this Try Git resource](https://try.github.io/). **⚠️ IMPORTANT ⚠️: There are already a couple of `.gitignore` files in this project. Please do not remove them or change the content of the files. If you create a brand new project, please use the `.gitignore` files provided in your new codebase. This is to avoid the accidental upload of the Figma design file to GitHub. With these premium challenges, please be sure not to share the Figma design file in your GitHub repo. Thanks!**
-2. Configure your repository to publish your code to a web address. This will also be useful if you need some help during a challenge as you can share the URL for your project with your repo URL. There are a number of ways to do this, and we provide some recommendations below.
-3. Look through the designs to start planning out how you'll tackle the project. This step is crucial to help you think ahead for CSS classes to create reusable styles.
-4. Before adding any styles, structure your content with HTML. Writing your HTML first can help focus your attention on creating well-structured content.
-5. Write out the base styles for your project, including general content styles, such as `font-family` and `font-size`.
-6. Start adding styles to the top of the page and work down. Only move on to the next section once you're happy you've completed the area you're working on.
+2. **Custom Hooks & Action Dispatch Abstraction**<br><br>
+I learned how to use custom hooks and action dispatch abstraction in React to 
+   manage state and actions in a more organized and reusable way. This approach 
+   helps in keeping the codebase clean and maintainable.<br><br>
+    - **Action Creators in Context:** Helper functions (`selectSubject`, 
+      `submitAnswer`, `nextQuestion` and `resetQuiz`) make components clean and 
+      self-documenting.
+    - **Render Optimization with `useMemo`:** Wrapping context values and 
+      action handlers in `useMemo` improves performance by avoiding unnecessary re-renders.
+```jsx
+// src/features/quiz/QuizContext.jsx
+export function QuizProvider({ children }) {
+  const [state, dispatch] = useReducer(quizReducer, INITIAL_STATE);
 
-## Deploying your project
+  const actions = useMemo(() => ({
+    selectSubject: (subject) => dispatch({ type: SELECT_SUBJECT, payload: subject }),
+    selectAnswer: (answer) => dispatch({ type: SELECT_ANSWER, payload: answer }),
+    submitAnswer: () => dispatch({ type: SUBMIT_ANSWER }),
+    nextQuestion: () => dispatch({ type: NEXT_QUESTION }),
+    resetQuiz: () => dispatch({ type: RESET_QUIZ }),
+  }), []);
 
-As mentioned above, there are many ways to host your project for free. Our recommended hosts are:
+  const value = useMemo(() => ({
+    state,
+    derived: { currentQuestion, totalQuestions, isLastQuestion, progressPercentage },
+    actions,
+  }), [state, currentQuestion, totalQuestions, isLastQuestion, progressPercentage, actions]);
 
-- [GitHub Pages](https://pages.github.com/)
-- [Vercel](https://vercel.com/)
-- [Netlify](https://www.netlify.com/)
+  return <QuizContext.Provider value={value}>{children}</QuizContext.Provider>;
+}
+```
 
-You can host your site using one of these solutions or any of our other trusted providers. [Read more about our recommended and trusted hosts](https://www.frontendmentor.io/guides/hosting-your-solution).
+3. **Resilient Theming with CSS Custom Properties and `localStorage`**<br><br>
+I learned to create a flicker-free theme switcher by coordinating browser APIs, 
+   persistent storage, React state and CSS.<br><br>
+    - **Hierarchical Theme Resolution:** Cascading priority from user storage 
+      to OS settings ensures the app respects user preferences.
+        1. `localStorage` saves the selection
+        2. OS preferences are acknowledged by `window.matchMedia('(prefers-color-scheme: dark)')`
+        3. By default the app falls back to the light theme
+    - **Decoupled DOM Theming:** Setting a `data-theme` attribute on 
+      `document.documentElement` allows CSS custom properties to switch 
+      dynamically without re-rendering the entire component tree.
+    - **Hybrid SCSS Tokens & CSS Variables:** I used SCSS variables to set 
+      things like breakpoints and color constants, while using CSS custom 
+      properties to handle dynamic runtime theme values.
+    - **Responsive Theme-Aware Background SVGs:** Using CSS custom properties for responsive background images allows breakpoint media queries and theme changes to swap background SVGs purely through CSS.
+```jsx
+// src/context/ThemeContext.jsx
+const getInitialTheme = () => {
+  const savedTheme = localStorage.getItem('theme');
+  if (savedTheme === 'light' || savedTheme === 'dark') {
+    return savedTheme;
+  }
+  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    return 'dark';
+  }
+  return 'light';
+};
 
-## Create a custom `README.md`
+export function ThemeProvider({ children }) {
+  const [theme, setTheme] = useState(getInitialTheme);
 
-We strongly recommend overwriting this `README.md` with a custom one. We've provided a template inside the [`README-template.md`](./README-template.md) file in this starter code.
+  useEffect(() => {
+    localStorage.setItem('theme', theme);
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
 
-The template provides a guide for what to add. A custom `README` will help you explain your project and reflect on your learnings. Please feel free to edit our template as much as you like.
+  const toggleTheme = useCallback(() => {
+    setTheme((prevTheme) => (prevTheme === 'light' ? 'dark' : 'light'));
+  }, []);
 
-Once you've added your information to the template, delete this file and rename the `README-template.md` file to `README.md`. That will make it show up as your repository's README file.
+  const value = useMemo(() => ({ theme, toggleTheme }), [theme, toggleTheme]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
+```
+```scss
+// src/styles/_theme.scss
+:root {
+  --color-bg-body: #{$grey-50};
+  --color-card-bg: #{$white};
+  --color-text-primary: #{$blue-900};
+  --color-text-secondary: #{$grey-500};
+  --shadow-card: 0px 16px 40px 0px rgba(143, 160, 193, 0.14);
 
-## Submitting your solution
+  --bg-pattern: url('../assets/icons/pattern-background-mobile-light.svg');
+  @media (min-width: $breakpoint-tablet) {
+    --bg-pattern: url('../assets/icons/pattern-background-tablet-light.svg');
+  }
+  @media (min-width: $breakpoint-desktop) {
+    --bg-pattern: url('../assets/icons/pattern-background-desktop-light.svg');
+  }
+}
 
-Submit your solution on the platform for the rest of the community to see. Follow our ["Complete guide to submitting solutions"](https://www.frontendmentor.io/guides/how-to-submit-solutions) for tips on how to do this.
+[data-theme='dark'] {
+  --color-bg-body: #{$blue-900};
+  --color-card-bg: #{$blue-850};
+  --color-text-primary: #{$white};
+  --color-text-secondary: #{$blue-300};
+  --shadow-card: 0px 16px 40px 0px rgba(49, 62, 81, 0.14);
 
-Remember, if you're looking for feedback on your solution, be sure to ask questions when submitting it. The more specific and detailed you are with your questions, the higher the chance you'll get valuable feedback from the community.
+  --bg-pattern: url('../assets/icons/pattern-background-mobile-dark.svg');
+  @media (min-width: $breakpoint-tablet) {
+    --bg-pattern: url('../assets/icons/pattern-background-tablet-dark.svg');
+  }
+  @media (min-width: $breakpoint-desktop) {
+    --bg-pattern: url('../assets/icons/pattern-background-desktop-dark.svg');
+  }
+}
+```
 
-**⚠️ IMPORTANT ⚠️: With these premium challenges, please be sure not to upload the Figma design file to GitHub when you're submitting to the platform and sharing it around. If you've created a brand new project, the easiest way to do that is to copy across the `.gitignore` provided in this starter project.**
+4. **Comprehensive Web Accessibility (WCAG & ARIA**<br><br>
+Of course no app would be complete without accessibility features that allow 
+   screen readers and keyboard users to navigate properly.<br><br>
+    - **Accessible Dynamic Progress Bars:** Using `role="progressbar"` with `aria-valuenow`, `aria-valuemin`, `aria-valuemax`, and `aria-label` allows assistive technologies to announce accurate progress.
+    - **Live Regions for Screen Readers:** Using `aria-live="polite"` on the question counter (`Question 1 of 10`) ensures screen readers announce the next question when the index advances.
+    - **Dynamic Alerts:** Utilizing `role="alert"` for submission validation errors immediately notifies assistive technologies when an error occurs.
+    - **Button Selection States:** Using `aria-pressed={state.selectedAnswer === option}` communicates whether an option button is currently selected.
+    - **Switch Role:** Enhancing standard checkbox inputs with `role="switch"` and `aria-label` to meet the ARIA Switch Pattern for dark mode toggles.
+    - **Decorative vs. Informational Assets:** Applying `aria-hidden="true"` on purely visual decorative icons (like subject badges and toggle sun/moon icons) while providing meaningful `alt` labels for state indicators (e.g., `"Correct answer"` and `"Incorrect choice"`).
+```jsx
+// src/features/quiz/components/QuizScreen/QuizScreen.jsx
+<p className="quiz-screen__question-number" aria-live="polite">
+  Question {state.currentQuestionIndex + 1} of {derived.totalQuestions}
+</p>
 
-## Sharing your solution
+<div
+  className="quiz-screen__progress-bar"
+  role="progressbar"
+  aria-valuenow={state.currentQuestionIndex + 1}
+  aria-valuemin={1}
+  aria-valuemax={derived.totalQuestions}
+  aria-label={`Question ${state.currentQuestionIndex + 1} of ${derived.totalQuestions}`}
+>
+  <div
+    className="quiz-screen__progress-fill"
+    style={{ width: `${derived.progressPercentage}%` }}
+  />
+</div>
 
-There are multiple places you can share your solution:
+<button
+  type="button"
+  className={`quiz-screen__option-btn quiz-screen__option-btn--${status}`}
+  onClick={() => actions.selectAnswer(option)}
+  aria-pressed={state.selectedAnswer === option}
+>
+  <span className="quiz-screen__option-badge">{['A', 'B', 'C', 'D'][index]}</span>
+  {option}
+  {status === 'correct' && (
+    <img src={iconCorrect} alt="Correct answer" className="quiz-screen__feedback-icon" />
+  )}
+  {status === 'incorrect' && (
+    <img src={iconIncorrect} alt="Incorrect choice" className="quiz-screen__feedback-icon" />
+  )}
+</button>
 
-1. Share your solution page in the **#finished-projects** channel of our [community](https://www.frontendmentor.io/community). 
-2. Share on [X (formerly Twitter)](https://x.com/frontendmentor) and mention **@frontendmentor**, including the repo and live URLs in your post. We'd love to take a look at what you've built and help share it around.
-3. Share your solution on [LinkedIn](https://www.linkedin.com/company/frontend-mentor/).
-4. Blog about your experience building your project. Writing about your workflow, technical choices, and talking through your code is a brilliant way to reinforce what you've learned. Great platforms to write on are [dev.to](https://dev.to/), [Hashnode](https://hashnode.com/), and [CodeNewbie](https://community.codenewbie.org/).
+{state.errorMessage && (
+  <div className="quiz-screen__error" role="alert">
+    <img src={iconError} alt="" aria-hidden="true" />
+    <span>{state.errorMessage}</span>
+  </div>
+)}
+```
 
-We provide templates to help you share your solution once you've submitted it on the platform. Please do edit them and include specific questions when you're looking for feedback. 
+5. **BEM Naming Conventions and Keyboard Focus Management**<br><br>
+Making use of BEM conventions helps to avoid naming collisions in SCSS 
+   throughout the app.<br><br>
+    - **BEM (Block Element Modifier) Pattern:** Structuring classes with BEM (`.quiz-screen__option-btn--selected`, `.quiz-screen__option-btn--correct`, `.quiz-screen__option-btn--incorrect`) provides high clarity, low specificity collisions, and clear visual state mappings.
+    - **Keyboard Focus Management:** Styling `:focus-visible` ensures distinct focus outlines for keyboard navigation without showing unwanted outlines during mouse clicks.
+```scss
+// src/features/quiz/components/QuizScreen/QuizScreen.scss
+.quiz-screen__option-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  background-color: var(--color-card-bg);
+  box-shadow: var(--shadow-card);
+  border: 3px solid transparent;
+  border-radius: $size-150;
+  cursor: pointer;
 
-The more specific you are with your questions the more likely it is that another member of the community will give you feedback.
+  &:focus-visible {
+    outline: 3px solid var(--color-purple);
+    outline-offset: 2px;
+  }
 
-## Got feedback for us?
+  &--selected {
+    border-color: var(--color-purple);
+    .quiz-screen__option-badge {
+      background-color: var(--color-purple);
+      color: $white;
+    }
+  }
 
-We love receiving feedback! We're always looking to improve our challenges and our platform. So if you have anything you'd like to mention, please email hi[at]frontendmentor[dot]io.
+  &--correct {
+    border-color: var(--color-success);
+    .quiz-screen__option-badge {
+      background-color: var(--color-success);
+      color: $white;
+    }
+  }
 
-**Have fun building!** 🚀
+  &--incorrect {
+    border-color: var(--color-error);
+    .quiz-screen__option-badge {
+      background-color: var(--color-error);
+      color: $white;
+    }
+  }
+}
+```
+
+6. **Declarative Screen Routing & Feature-Based Organization**<br><br>
+Rather than bring in React Router I decided to implement declarative 
+   status-based rendering.<br><br>
+    - **Feature-Driven Directory Structure:** Organizing files by domain feature (`src/features/quiz/`) alongside domain-specific components, reducers, and hooks makes the codebase intuitive and easy to scale.
+    - **Declarative Screen Switching:** Conditional rendering in `App.jsx` based on the state machine status simplifies view transitions without URL management overhead.
+```jsx
+// src/App.jsx
+const App = () => {
+  const { state } = useQuiz();
+
+  return (
+    <div className="app-container">
+      <Header />
+      <main>
+        {state.status === 'idle' && <WelcomeScreen />}
+        {state.status === 'active' && <QuizScreen />}
+        {state.status === 'completed' && <ResultsScreen />}
+      </main>
+    </div>
+  );
+};
+```
+### Continued development
+
+In the future I plan to continue using contexts and reducers, eventually moving 
+on to Redux Toolkit for more complex state management scenarios. I found that 
+setting up the application logic first was a little foreign to me, as I 
+couldn't see immediately how things were rendering out, but once I started to 
+build the components I found that having the logic present was very useful, and 
+so I plan to continue to develop in this manner.
+
+### AI Collaboration
+
+I used Junie, the WebStorm AI assistant, to help me with the initial setup of 
+the application logic and state management. It served as a teaching aid that 
+helped me work through concepts that I wasn't very experienced in. 
+
+It also was very good at mapping out all of the tasks needed to complete the 
+project, and served to remind me of the steps I needed to take to complete the 
+project. 
+
+## Author
+
+- Website - [Ryan Wells](https://ryanwells.io)
+- Frontend Mentor - 
+  [@ryanwells-rwc](https://www.frontendmentor.io/profile/ryanwells-rwc)
